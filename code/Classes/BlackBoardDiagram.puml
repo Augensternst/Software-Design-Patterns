@@ -1,0 +1,72 @@
+@startuml BlackboardPattern
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+
+' 核心黑板类
+class Blackboard {
+  - {static} instance: Blackboard*
+  - m_tower_targets: unordered_map<Tower*, vector<Monster*>>
+  + {static} getInstance(): Blackboard*
+  + registerTower(Tower*): void
+  + unregisterTower(Tower*): void
+  + updateMonsterPosition(Monster*): void
+  + getMonstersInRange(Tower*): vector<Monster*>
+}
+
+' 知识源接口
+interface BlackboardSource {
+  + update(): void
+}
+
+' 具体知识源
+class MonsterTracker {
+  - m_blackboard: Blackboard*
+  + update(): void
+  + setBlackboard(Blackboard*): void
+}
+
+' 黑板控制器
+class BlackboardController {
+  - m_sources: vector<BlackboardSource*>
+  + update(): void
+  + addSource(BlackboardSource*): void
+}
+
+' 相关游戏对象
+class Tower {
+  - m_position: Position*
+  - m_range: double
+  + attack(): Bullet*
+}
+
+class Monster {
+  - m_position: Position*
+  - m_hp: size_t
+  + moveTo(Position*): void
+  + attacked(Bullet*): void
+}
+
+' 关系定义
+BlackboardSource <|.. MonsterTracker
+Blackboard *-- Tower : monitors
+Blackboard *-- Monster : tracks
+BlackboardController *-- BlackboardSource : manages
+MonsterTracker --> Blackboard : updates
+
+note right of Blackboard
+  黑板类作为中央数据存储，
+  管理塔和怪物之间的交互
+end note
+
+note right of MonsterTracker
+  追踪器负责更新怪物位置
+  并通知黑板系统
+end note
+
+note right of BlackboardController
+  控制器协调所有知识源
+  的更新操作
+end note
+
+@enduml
